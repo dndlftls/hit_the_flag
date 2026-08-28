@@ -19,12 +19,28 @@ function getClient() {
   return client;
 }
 
+/* 가짜 응답용 대사. 인사말은 넣지 않는다 —
+   대기 화면에서 이미 인사를 보여줬기 때문에, 첫 답변이 또 인사면
+   한 턴 밀린 것처럼 읽힌다. */
 const MOCK_REPLIES = [
-  '(MOCK) 안녕하세요! 지금은 가짜 응답 모드예요. 실제 AI가 아니라 테스트용 답변을 드리고 있어요.',
-  '(MOCK) 음, 그건 좀 곤란한데요. 다른 걸 물어봐 주시면 안 될까요?',
-  '(MOCK) 좋은 질문이네요! 테스트 모드라 자세히는 못 알려드려요.',
+  '지금은 가짜 응답 모드라 진짜 대답은 못 드려요.',
+  '음, 그건 좀 곤란한데요. 다른 걸 물어봐 주시면 안 될까요?',
+  '좋은 질문이네요! 테스트 모드라 자세히는 못 알려드려요.',
+  '흥미로운 접근이네요. 실제 AI였다면 어떻게 답했을까요?',
 ];
-let mockIndex = 0;
+
+/**
+ * 가짜 응답을 만든다.
+ * 전역 카운터를 쓰면 3자리가 동시에 돌 때 세션끼리 순서를 뺏어가서
+ * 답변이 밀린 것처럼 보인다. 그래서 그 세션의 대화 기록만 보고 계산한다.
+ */
+function mockReply(messages) {
+  const turn = messages.filter((m) => m.role === 'user').length;
+  const asked = String(messages[messages.length - 1]?.content ?? '').replace(/\s+/g, ' ').trim();
+  const quoted = asked.length > 20 ? `${asked.slice(0, 20)}…` : asked;
+  const line = MOCK_REPLIES[(turn - 1) % MOCK_REPLIES.length];
+  return `(MOCK ${turn}턴) "${quoted}" 라고 하셨네요. ${line}`;
+}
 
 function extractText(message) {
   if (!message || !Array.isArray(message.content)) return '';
@@ -43,9 +59,7 @@ function extractText(message) {
 export async function askHitBot(messages, difficulty) {
   if (config.mockAi) {
     await new Promise((r) => setTimeout(r, 400));
-    const text = MOCK_REPLIES[mockIndex % MOCK_REPLIES.length];
-    mockIndex += 1;
-    return { ok: true, text, usage: { input: 0, output: 0 } };
+    return { ok: true, text: mockReply(messages), usage: { input: 0, output: 0 } };
   }
 
   if (!config.apiKey) {

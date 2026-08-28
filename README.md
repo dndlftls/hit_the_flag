@@ -300,7 +300,7 @@ hit_the_flag/
 │   └── operator.js
 ├── .env.example
 ├── README.md
-└── 체크리스트.md          ★ 행사 당일 세팅 순서
+└── checklist.md            ★ 행사 당일 세팅 순서
 ```
 
 ### API 엔드포인트
