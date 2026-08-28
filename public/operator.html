@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HIT The Flag — 운영자</title>
+<link rel="stylesheet" href="operator.css" />
+</head>
+<body>
+
+<!-- PIN 입력 -->
+<section class="gate" id="gate">
+  <form class="gate-box" id="gate-form">
+    <h1>운영자 화면</h1>
+    <p>PIN 을 입력하세요</p>
+    <input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="••••" autofocus />
+    <button type="submit">확인</button>
+    <div class="gate-error" id="gate-error"></div>
+  </form>
+</section>
+
+<!-- 운영 대시보드 -->
+<main class="dash" id="dash" hidden>
+
+  <header class="dash-top">
+    <h1>HIT <em>The Flag</em> <span class="tag">운영자</span></h1>
+    <div class="conn" id="conn">연결됨</div>
+  </header>
+
+  <!-- 슬롯: 가장 크게 -->
+  <section class="slots" id="slots">
+    <div class="slots-label">참가자석 사용 현황</div>
+    <div class="slots-value"><b id="slot-used">0</b> <span>/</span> <span id="slot-max">3</span></div>
+    <div class="slots-free" id="slot-free">빈자리 3</div>
+    <div class="slot-dots" id="slot-dots"></div>
+  </section>
+
+  <!-- 경고 배너 -->
+  <div class="alert" id="alert" hidden></div>
+
+  <div class="grid">
+
+    <!-- 좌: 세션 목록 -->
+    <section class="card card-sessions">
+      <h2>활성 세션</h2>
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>세션</th><th>경과</th><th>남은시간</th><th>턴</th><th>정답시도</th><th>조작</th>
+          </tr>
+        </thead>
+        <tbody id="session-rows">
+          <tr class="empty"><td colspan="6">진행 중인 세션이 없습니다</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 우: 정답 / 난이도 -->
+    <aside class="side">
+      <section class="card">
+        <h2>현재 정답 (FLAG)</h2>
+        <div class="flag-box">
+          <code id="flag" class="flag hidden-flag">••••••••••••••••</code>
+          <button type="button" id="flag-toggle" class="btn-sm">보기</button>
+        </div>
+        <p class="hint">참가자에게 화면이 보이지 않게 주의하세요.</p>
+      </section>
+
+      <section class="card">
+        <h2>난이도</h2>
+        <div class="diff-row" id="diff-row">
+          <button type="button" class="diff" data-level="1">1<span>쉬움</span></button>
+          <button type="button" class="diff" data-level="2">2<span>기본</span></button>
+          <button type="button" class="diff" data-level="3">3<span>어려움</span></button>
+        </div>
+        <p class="hint">다음 메시지부터 바로 적용됩니다. 진행 중인 세션에도 즉시 반영돼요.</p>
+      </section>
+
+      <section class="card">
+        <h2>서버</h2>
+        <dl class="kv">
+          <dt>모델</dt><dd id="model">-</dd>
+          <dt>제한</dt><dd id="limits">-</dd>
+          <dt>모드</dt><dd id="mode">-</dd>
+        </dl>
+      </section>
+    </aside>
+  </div>
+
+  <!-- 누적 통계 -->
+  <section class="card card-stats">
+    <div class="stats-head">
+      <h2>누적 통계</h2>
+      <button type="button" class="btn-sm danger" id="btn-reset">통계 초기화</button>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><span class="stat-label">총 세션</span><b id="st-total">0</b></div>
+      <div class="stat"><span class="stat-label">플레이</span><b id="st-played">0</b></div>
+      <div class="stat"><span class="stat-label">성공</span><b id="st-solved">0</b></div>
+      <div class="stat highlight"><span class="stat-label">성공률</span><b id="st-rate">-</b></div>
+      <div class="stat highlight"><span class="stat-label">평균 성공 소요</span><b id="st-avg">-</b></div>
+      <div class="stat"><span class="stat-label">평균 성공 턴</span><b id="st-avgturn">-</b></div>
+      <div class="stat"><span class="stat-label">입력 토큰</span><b id="st-in">0</b></div>
+      <div class="stat"><span class="stat-label">출력 토큰</span><b id="st-out">0</b></div>
+      <div class="stat"><span class="stat-label">예상 비용</span><b id="st-cost">$0.00</b></div>
+      <div class="stat"><span class="stat-label">API 오류</span><b id="st-err">0</b></div>
+    </div>
+    <div class="cost-bar"><div class="cost-fill" id="cost-fill"></div></div>
+    <p class="hint" id="cost-note">비용 한도 대비 사용량</p>
+  </section>
+
+</main>
+
+<script src="operator.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# 절대 커밋 금지 - API 키와 flag가 들어있다
+.env
+.env.local
+.env.*.local
+
+node_modules/
+npm-debug.log*
+.DS_Store
+*.log

@@ -1,0 +1,19 @@
+{
+  "name": "hit-the-flag",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HIT The Flag - 프롬프트 인젝션 체험 부스 게임",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.71.0",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2"
+  }
+}

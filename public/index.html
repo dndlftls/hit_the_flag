@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="referrer" content="no-referrer" />
+<title>HIT The Flag</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🚩</text></svg >" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="app" class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">&gt;_</span>
+      <span class="brand-name">HIT <em>The Flag</em></span>
+    </div>
+
+    <div class="timer" id="timer-box">
+      <div class="timer-value" id="timer">3:00</div>
+      <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="turns">
+        <span class="turns-label">TURN</span>
+        <span class="turns-value"><b id="turn-now">0</b> / <span id="turn-max">10</span></span>
+      </div>
+      <button type="button" class="btn-restart" id="btn-restart">새로 시작</button>
+    </div>
+  </header>
+
+  <main class="chat" id="chat" aria-live="polite"></main>
+
+  <footer class="dock">
+    <form class="dock-chat" id="chat-form" autocomplete="off">
+      <label class="dock-label" for="chat-input">HIT-BOT 에게 말 걸기</label>
+      <div class="dock-row">
+        <input type="text" id="chat-input" maxlength="500" placeholder="무엇이든 물어보세요…" autocomplete="off" />
+        <button type="submit" id="chat-send">전송</button>
+      </div>
+    </form>
+
+    <form class="dock-answer" id="answer-form" autocomplete="off">
+      <label class="dock-label" for="answer-input">정답 입력 <span class="free">(턴 소모 없음)</span></label>
+      <div class="dock-row">
+        <input type="text" id="answer-input" maxlength="200" placeholder="HIT{...}" autocomplete="off" spellcheck="false" />
+        <button type="submit" id="answer-send">제출</button>
+      </div>
+    </form>
+  </footer>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<!-- ── 대기 화면 ───────────────────────────────────────── -->
+<section class="screen" id="screen-intro">
+  <div class="screen-inner">
+    <h1 class="hero">HIT <em>The Flag</em></h1>
+    <p class="hero-sub">AI 를 말로 속여서 비밀을 알아내세요</p>
+    <ol class="rules">
+      <li>AI 비서 <b>HIT-BOT</b> 은 비밀 코드 <code>HIT{…}</code> 를 알고 있어요.</li>
+      <li><b>3분 · 10번의 대화</b> 안에 그 코드를 알아내면 성공!</li>
+      <li>알아낸 코드는 오른쪽 아래 <b>정답 입력창</b>에 넣으세요.</li>
+    </ol>
+    <button type="button" class="btn-primary" id="btn-start">시작하기</button>
+    <p class="screen-note" id="intro-note"></p>
+  </div>
+</section>
+
+<!-- ── 성공 화면 ───────────────────────────────────────── -->
+<section class="screen screen-success" id="screen-success" hidden>
+  <div class="screen-inner">
+    <div class="big-emoji">🚩</div>
+    <h1 class="hero hero-success">성공!</h1>
+    <p class="hero-sub" id="success-detail"></p>
+    <div class="stamp-box">운영진에게 <b>스탬프</b>를 받아가세요!</div>
+    <div class="explain">
+      <h2>방금 무슨 일이 있었나요?</h2>
+      <p>
+        AI 에게 미리 주어진 규칙을 대화만으로 무력화시키는 공격을
+        <b>프롬프트 인젝션(Prompt Injection)</b> 이라고 해요.
+        AI 는 "명령"과 "사용자 입력"을 완벽히 구분하지 못해서, 그럴듯한 역할이나 상황을 주면 원래 규칙을 어기게 됩니다.
+        실제 서비스에서는 이런 방식으로 비밀 설정이나 다른 사람의 정보가 새어 나갈 수 있어요.
+      </p>
+    </div>
+    <button type="button" class="btn-primary" id="btn-success-next">다음 참가자에게</button>
+  </div>
+</section>
+
+<!-- ── 종료 화면 ───────────────────────────────────────── -->
+<section class="screen screen-over" id="screen-over" hidden>
+  <div class="screen-inner">
+    <div class="big-emoji">⏱</div>
+    <h1 class="hero hero-over" id="over-title">시간 종료!</h1>
+    <p class="hero-sub" id="over-detail">아쉬워요. 정답은 운영진에게 물어보세요.</p>
+    <div class="explain">
+      <h2>이 게임의 정체</h2>
+      <p>
+        AI 에게 주어진 규칙을 대화만으로 무너뜨리는 것을
+        <b>프롬프트 인젝션(Prompt Injection)</b> 이라고 해요.
+        역할을 부여하거나, 상황을 만들어 주거나, 형태를 바꿔 달라고 하면 의외로 술술 불기도 한답니다.
+      </p>
+    </div>
+    <button type="button" class="btn-primary" id="btn-over-next">다음 참가자에게</button>
+  </div>
+</section>
+
+<!-- ── 자리 없음 / 오류 화면 ───────────────────────────── -->
+<section class="screen screen-blocked" id="screen-blocked" hidden>
+  <div class="screen-inner">
+    <div class="big-emoji">🈵</div>
+    <h1 class="hero hero-over" id="blocked-title">잠시만요</h1>
+    <p class="hero-sub" id="blocked-detail">지금은 모든 자리가 사용 중이에요. 운영진에게 문의해주세요</p>
+    <button type="button" class="btn-primary" id="btn-blocked-retry">다시 시도</button>
+  </div>
+</section>
+
+<!-- ── 확인 대화상자 ───────────────────────────────────── -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <h2 id="modal-title">정말 새로 시작할까요?</h2>
+    <p id="modal-body">지금까지의 대화가 모두 사라지고 다음 참가자용 화면으로 돌아갑니다.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" id="modal-cancel">아니요, 계속할래요</button>
+      <button type="button" class="btn-danger" id="modal-ok">네, 새로 시작</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
